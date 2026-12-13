@@ -22,8 +22,12 @@ jobs:
 
       - name: Build Debug APK
         run: |
-          yes | sdkmanager --licenses > /dev/null || true
-          sdkmanager "platform-tools" "platforms;android-34" "build-tools;34.0.0"
+          SDKMANAGER_BIN=$(find /usr/local/lib/android/sdk -name sdkmanager -type f 2>/dev/null | head -n 1)
+          if [ -n "$SDKMANAGER_BIN" ]; then
+            export PATH="$(dirname "$SDKMANAGER_BIN"):$PATH"
+            yes | sdkmanager --licenses > /dev/null || true
+            sdkmanager "platform-tools" "platforms;android-34" "build-tools;34.0.0"
+          fi
           sudo apt-get update -y
           sudo apt-get install -y gradle
           gradle wrapper --gradle-version 8.2
