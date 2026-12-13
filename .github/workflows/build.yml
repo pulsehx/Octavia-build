@@ -28,10 +28,9 @@ jobs:
             yes | sdkmanager --licenses > /dev/null || true
             sdkmanager "platform-tools" "platforms;android-34" "build-tools;34.0.0"
           fi
-          sudo apt-get update -y
-          sudo apt-get install -y gradle
-          gradle wrapper --gradle-version 8.2
-          ./gradlew assembleDebug
+          curl -fsSL https://services.gradle.org/distributions/gradle-8.2-bin.zip -o gradle.zip
+          unzip -q gradle.zip -d /opt/gradle
+          /opt/gradle/gradle-8.2/bin/gradle assembleDebug
 
       - name: Upload APK
         uses: actions/upload-artifact@v4
