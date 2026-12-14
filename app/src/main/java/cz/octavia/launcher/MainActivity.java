@@ -45,7 +45,7 @@ public class MainActivity extends Activity {
     private TextView tvMapTitle, tvMapHint, tvCanbusHeader;
     private TextView tvTime, tvDate, tvVoltage, tvBtStatus;
     private TextView tvMusicTitle, tvMusicArtist;
-    private TextView tvCanVolt, tvCanTemp, tvCanDoors, tvCanExtTemp;
+    private TextView tvCanVolt, tvCanTemp, tvCanOil, tvCanBoost, tvCanDoors, tvCanExtTemp;
     private ImageButton btnNav, btnMusic, btnCar, btnApps, btnPrev, btnPlay, btnNext;
 
     private final Handler liveHandler = new Handler(Looper.getMainLooper());
@@ -54,8 +54,12 @@ public class MainActivity extends Activity {
     private boolean isPlaying = false;
     private boolean hasOpenDoors = false;
     private boolean hasLiveCanbus = false;
+    private boolean hasLiveOilTemp = false;
+    private boolean hasLiveBoost = false;
+    private boolean hasLiveExtTemp = false;
     private boolean mediaSessionAvailable = false;
     private boolean hasCustomAlbumArt = false;
+    private boolean receiverRegistered = false;
     private int currentThemeIndex = 0;
     private long startTimeMs = 0L;
 
@@ -95,30 +99,21 @@ public class MainActivity extends Activity {
     private final BroadcastReceiver carReceiver = new BroadcastReceiver() {
         @Override
         public void onReceive(Context context, Intent intent) {
+            if (intent == null) return;
             String action = intent.getAction();
             if (action == null) return;
 
-            if (action.contains("canbus") || action.contains("CANBUS")) {
-                hasLiveCanbus = true;
-                int temp = intent.getIntExtra("water_temp", 88);
-                float volt = intent.getFloatExtra("battery_volt", 14.1f);
-                int doorStatus = intent.getIntExtra("door_status", 0);
-                float extTemp = intent.getFloatExtra("out_temp", 3.0f);
-
-                tvCanTemp.setText("Chladicí kapalina: " + temp + " °C");
-                tvCanVolt.setText(String.format(Locale.getDefault(), "Napětí: %.1f V", volt));
-                tvVoltage.setText(String.format(Locale.getDefault(), "%.1f V", volt));
-                tvCanExtTemp.setText(String.format(Locale.getDefault(), "Venkovní teplota: %.1f °C", extTemp));
-
-                hasOpenDoors = (doorStatus != 0);
-                updateDoorsDisplay();
+            String lowerAction = action.toLowerCase(Locale.ROOT);
+            if (lowerAction.contains("canbus") || lowerAction.contains("car") || lowerAction.contains("mcu")) {
+                parseCanbusIntent(intent);
             }
 
-            if (action.equals("android.media.METADATA_CHANGED") || action.contains("music") || action.contains("play")) {
+            if (action.equals("android.media.METADATA_CHANGED") || lowerAction.contains("music") || lowerAction.contains("play")) {
                 String track = intent.getStringExtra("track");
+                if (track == null || track.isEmpty()) track = intent.getStringExtra("title");
                 String artist = intent.getStringExtra("artist");
-                if (track != null && !track.isEmpty()) tvMusicTitle.setText(track);
-                if (artist != null && !artist.isEmpty()) tvMusicArtist.setText(artist);
+                if (track != null && !track.isEmpty() && tvMusicTitle != null) tvMusicTitle.setText(track);
+                if (artist != null && !artist.isEmpty() && tvMusicArtist != null) tvMusicArtist.setText(artist);
                 isPlaying = true;
                 updateMediaVisuals();
             }
@@ -133,27 +128,74 @@ public class MainActivity extends Activity {
         }
     };
 
+    private void parseCanbusIntent(Intent intent) {
+        hasLiveCanbus = true;
+        int temp = intent.getIntExtra("water_temp", intent.getIntExtra("temp", Integer.MIN_VALUE));
+        float volt = intent.getFloatExtra("battery_volt", intent.getFloatExtra("voltage", -1f));
+        if (volt <= 0f) {
+            int voltInt = intent.getIntExtra("volt", -1);
+            if (voltInt > 0) volt = voltInt / 10f;
+        }
+        int doorStatus = intent.getIntExtra("door_status", intent.getIntExtra("doors", 0));
+        float extTemp = intent.getFloatExtra("out_temp", intent.getFloatExtra("ext_temp", Float.NaN));
+        float oilTemp = intent.getFloatExtra("oil_temp", intent.getFloatExtra("engine_oil", Float.NaN));
+        float boostBar = intent.getFloatExtra("boost", intent.getFloatExtra("turbo_boost", Float.NaN));
+
+        if (temp != Integer.MIN_VALUE && tvCanTemp != null) {
+            tvCanTemp.setText("Chladicí kapalina: " + temp + " °C");
+        }
+        if (volt > 0f) {
+            String voltText = String.format(Locale.getDefault(), "%.1f V", volt);
+            if (tvCanVolt != null) tvCanVolt.setText("Napětí (CAN): " + voltText);
+            if (tvVoltage != null) tvVoltage.setText(voltText);
+        }
+        if (!Float.isNaN(oilTemp) && tvCanOil != null) {
+            hasLiveOilTemp = true;
+            tvCanOil.setText(String.format(Locale.getDefault(), "Teplota oleje: %.0f °C", oilTemp));
+            tvCanOil.setTextColor(themes[currentThemeIndex].textPrimary);
+        }
+        if (!Float.isNaN(boostBar) && tvCanBoost != null) {
+            hasLiveBoost = true;
+            tvCanBoost.setText(String.format(Locale.getDefault(), "Tlak turba: %.2f bar", boostBar));
+            tvCanBoost.setTextColor(themes[currentThemeIndex].accentColor);
+        }
+        if (!Float.isNaN(extTemp)) {
+            hasLiveExtTemp = true;
+        }
+
+        hasOpenDoors = (doorStatus != 0);
+        updateDoorsDisplay();
+        if (!Float.isNaN(extTemp)) {
+            updateExtAndRamDisplay(extTemp);
+        }
+    }
+
     private final Runnable liveUpdater = new Runnable() {
         @Override
         public void run() {
-            SimpleDateFormat timeFormat = new SimpleDateFormat("HH:mm:ss", Locale.getDefault());
-            SimpleDateFormat dateFormat = new SimpleDateFormat("EEEE, d. MMMM", new Locale("cs", "CZ"));
-            Date now = new Date();
-
-            tvTime.setText(timeFormat.format(now));
-            tvDate.setText(dateFormat.format(now));
-
-            updateBluetoothStatus();
-            updateActiveMediaSession();
-            updateAudioLive();
-
-            if (!hasLiveCanbus) {
-                updateFallbackLiveTelemetry();
-            }
-
+            refreshAllLiveData();
             liveHandler.postDelayed(this, 1000);
         }
     };
+
+    private void refreshAllLiveData() {
+        SimpleDateFormat timeFormat = new SimpleDateFormat("HH:mm:ss", Locale.getDefault());
+        SimpleDateFormat dateFormat = new SimpleDateFormat("EEEE, d. MMMM", new Locale("cs", "CZ"));
+        Date now = new Date();
+
+        if (tvTime != null) tvTime.setText(timeFormat.format(now));
+        if (tvDate != null) tvDate.setText(dateFormat.format(now));
+
+        Intent batterySticky = registerReceiver(null, new IntentFilter(Intent.ACTION_BATTERY_CHANGED));
+        if (batterySticky != null) {
+            updateBatteryLive(batterySticky);
+        }
+
+        updateBluetoothStatus();
+        updateActiveMediaSession();
+        updateAudioLive();
+        updateFallbackLiveTelemetry();
+    }
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -169,27 +211,44 @@ public class MainActivity extends Activity {
         initViews();
         setupListeners();
         applyTheme(currentThemeIndex);
+        registerCarReceiverSafe();
+        refreshAllLiveData();
+    }
 
-        Intent batterySticky = registerReceiver(null, new IntentFilter(Intent.ACTION_BATTERY_CHANGED));
-        if (batterySticky != null) {
-            updateBatteryLive(batterySticky);
-        }
-
-        IntentFilter filter = new IntentFilter();
-        filter.addAction("com.tw.canbus");
-        filter.addAction("com.syu.canbus");
-        filter.addAction("com.ts.canbus");
-        filter.addAction("android.media.METADATA_CHANGED");
-        filter.addAction(BluetoothAdapter.ACTION_STATE_CHANGED);
-        filter.addAction(Intent.ACTION_BATTERY_CHANGED);
-
-        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
-            registerReceiver(carReceiver, filter, Context.RECEIVER_EXPORTED);
-        } else {
-            registerReceiver(carReceiver, filter);
-        }
-
+    @Override
+    protected void onResume() {
+        super.onResume();
+        registerCarReceiverSafe();
+        refreshAllLiveData();
+        liveHandler.removeCallbacks(liveUpdater);
         liveHandler.post(liveUpdater);
+    }
+
+    @Override
+    protected void onPause() {
+        super.onPause();
+        liveHandler.removeCallbacks(liveUpdater);
+    }
+
+    private void registerCarReceiverSafe() {
+        if (receiverRegistered) return;
+        try {
+            IntentFilter filter = new IntentFilter();
+            filter.addAction("com.tw.canbus");
+            filter.addAction("com.syu.canbus");
+            filter.addAction("com.ts.canbus");
+            filter.addAction("android.media.METADATA_CHANGED");
+            filter.addAction(BluetoothAdapter.ACTION_STATE_CHANGED);
+            filter.addAction(Intent.ACTION_BATTERY_CHANGED);
+
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
+                registerReceiver(carReceiver, filter, Context.RECEIVER_EXPORTED);
+            } else {
+                registerReceiver(carReceiver, filter);
+            }
+            receiverRegistered = true;
+        } catch (Exception ignored) {
+        }
     }
 
     private void initViews() {
@@ -216,6 +275,8 @@ public class MainActivity extends Activity {
         tvMusicArtist = findViewById(R.id.tv_music_artist);
         tvCanVolt = findViewById(R.id.tv_can_volt);
         tvCanTemp = findViewById(R.id.tv_can_temp);
+        tvCanOil = findViewById(R.id.tv_can_oil);
+        tvCanBoost = findViewById(R.id.tv_can_boost);
         tvCanDoors = findViewById(R.id.tv_can_doors);
         tvCanExtTemp = findViewById(R.id.tv_can_ext_temp);
 
@@ -229,37 +290,43 @@ public class MainActivity extends Activity {
     }
 
     private void setupListeners() {
-        btnNav.setOnClickListener(v -> launchApp("com.google.android.apps.maps", "cz.seznam.mapy"));
-        btnMusic.setOnClickListener(v -> launchApp("com.spotify.music", "com.android.music"));
-
-        btnCar.setOnClickListener(v -> showMainOptionsDialog());
-        btnCar.setOnLongClickListener(v -> {
-            showThemePickerDialog();
-            return true;
-        });
-
-        btnApps.setOnClickListener(v -> {
-            Intent intent = new Intent(Intent.ACTION_MAIN);
-            intent.addCategory(Intent.CATEGORY_LAUNCHER);
-            try {
-                startActivity(Intent.createChooser(intent, "Aplikace"));
-            } catch (Exception e) {
-                Toast.makeText(this, "Seznam aplikací nelze otevřít", Toast.LENGTH_SHORT).show();
-            }
-        });
-
-        btnPlay.setOnClickListener(v -> {
-            isPlaying = !isPlaying;
-            updateMediaVisuals();
-            if (isPlaying) {
-                controlActiveSession("play");
-            } else {
-                controlActiveSession("pause");
-            }
-        });
-
-        btnPrev.setOnClickListener(v -> controlActiveSession("prev"));
-        btnNext.setOnClickListener(v -> controlActiveSession("next"));
+        if (btnNav != null) {
+            btnNav.setOnClickListener(v -> launchApp("com.google.android.apps.maps", "cz.seznam.mapy"));
+        }
+        if (btnMusic != null) {
+            btnMusic.setOnClickListener(v -> launchApp("com.spotify.music", "com.android.music"));
+        }
+        if (btnCar != null) {
+            btnCar.setOnClickListener(v -> showMainOptionsDialog());
+            btnCar.setOnLongClickListener(v -> {
+                showThemePickerDialog();
+                return true;
+            });
+        }
+        if (btnApps != null) {
+            btnApps.setOnClickListener(v -> {
+                Intent intent = new Intent(Intent.ACTION_MAIN);
+                intent.addCategory(Intent.CATEGORY_LAUNCHER);
+                try {
+                    startActivity(Intent.createChooser(intent, "Aplikace"));
+                } catch (Exception e) {
+                    Toast.makeText(this, "Seznam aplikací nelze otevřít", Toast.LENGTH_SHORT).show();
+                }
+            });
+        }
+        if (btnPlay != null) {
+            btnPlay.setOnClickListener(v -> {
+                isPlaying = !isPlaying;
+                updateMediaVisuals();
+                controlActiveSession(isPlaying ? "play" : "pause");
+            });
+        }
+        if (btnPrev != null) {
+            btnPrev.setOnClickListener(v -> controlActiveSession("prev"));
+        }
+        if (btnNext != null) {
+            btnNext.setOnClickListener(v -> controlActiveSession("next"));
+        }
     }
 
     private void showMainOptionsDialog() {
@@ -320,7 +387,7 @@ public class MainActivity extends Activity {
             mediaSessionAvailable = (controllers != null && !controllers.isEmpty());
             if (!mediaSessionAvailable) {
                 hasCustomAlbumArt = false;
-                if ("Přehrávání aktivní".contentEquals(tvMusicArtist.getText())) {
+                if (tvMusicArtist != null && "Přehrávání aktivní".contentEquals(tvMusicArtist.getText())) {
                     tvMusicArtist.setText("Povolte přístup k oznámením pro názvy");
                 }
                 return;
@@ -336,10 +403,10 @@ public class MainActivity extends Activity {
                     art = metadata.getBitmap(MediaMetadata.METADATA_KEY_ART);
                 }
 
-                if (title != null && !title.isEmpty()) {
+                if (title != null && !title.isEmpty() && tvMusicTitle != null) {
                     tvMusicTitle.setText(title);
                 }
-                if (artist != null && !artist.isEmpty()) {
+                if (artist != null && !artist.isEmpty() && tvMusicArtist != null) {
                     tvMusicArtist.setText(artist);
                 }
                 if (art != null && ivMusicCover != null) {
@@ -407,15 +474,16 @@ public class MainActivity extends Activity {
         int pct = (scale > 0 && level >= 0) ? (level * 100 / scale) : 100;
 
         float estVolt = 12.2f + (pct / 100f) * 2.1f;
-        tvVoltage.setText(String.format(Locale.getDefault(), "%.1f V (%d%%)", estVolt, pct));
-        tvCanVolt.setText(String.format(Locale.getDefault(), "Napětí / Bat.: %.1f V (%d%%)", estVolt, pct));
-
         if (!hasLiveCanbus) {
-            tvCanTemp.setText(String.format(Locale.getDefault(), "Teplota jednotky: %.1f °C", sysTemp));
+            String voltText = String.format(Locale.getDefault(), "%.1f V (%d%%)", estVolt, pct);
+            if (tvVoltage != null) tvVoltage.setText(voltText);
+            if (tvCanVolt != null) tvCanVolt.setText("Napětí (SYS): " + voltText);
+            if (tvCanTemp != null) tvCanTemp.setText(String.format(Locale.getDefault(), "Teplota jednotky: %.1f °C", sysTemp));
         }
     }
 
     private void updateBluetoothStatus() {
+        if (tvBtStatus == null) return;
         BluetoothAdapter adapter = BluetoothAdapter.getDefaultAdapter();
         if (adapter == null) {
             tvBtStatus.setText("Bluetooth: Nedostupné");
@@ -438,17 +506,33 @@ public class MainActivity extends Activity {
     }
 
     private void updateMediaVisuals() {
-        btnPlay.setImageResource(isPlaying ? android.R.drawable.ic_media_pause : android.R.drawable.ic_media_play);
+        if (btnPlay != null) {
+            btnPlay.setImageResource(isPlaying ? android.R.drawable.ic_media_pause : android.R.drawable.ic_media_play);
+        }
         if (!hasCustomAlbumArt && ivMusicCover != null) {
-            ivMusicCover.setImageResource(R.drawable.ic_octavia_music);
+            ivMusicCover.setImageResource(android.R.drawable.ic_media_play);
             ivMusicCover.setColorFilter(themes[currentThemeIndex].accentColor);
         }
-        if (isPlaying && "Čekám na přehrávání...".contentEquals(tvMusicArtist.getText())) {
+        if (isPlaying && tvMusicArtist != null && "Čekám na přehrávání...".contentEquals(tvMusicArtist.getText())) {
             tvMusicArtist.setText("Přehrávání aktivní");
         }
     }
 
     private void updateFallbackLiveTelemetry() {
+        updateExtAndRamDisplay(Float.NaN);
+        updateDoorsDisplay();
+        if (!hasLiveOilTemp && tvCanOil != null) {
+            tvCanOil.setText("Teplota oleje: bez OBD (-- °C)");
+            tvCanOil.setTextColor(themes[currentThemeIndex].textSecondary);
+        }
+        if (!hasLiveBoost && tvCanBoost != null) {
+            tvCanBoost.setText("Tlak turba: bez OBD (-- bar)");
+            tvCanBoost.setTextColor(themes[currentThemeIndex].textSecondary);
+        }
+    }
+
+    private void updateExtAndRamDisplay(float extTemp) {
+        if (tvCanExtTemp == null) return;
         long elapsedSec = (System.currentTimeMillis() - startTimeMs) / 1000L;
         long mins = elapsedSec / 60L;
         long secs = elapsedSec % 60L;
@@ -461,8 +545,11 @@ public class MainActivity extends Activity {
             freeMb = mi.availMem / (1024L * 1024L);
         }
 
-        tvCanExtTemp.setText(String.format(Locale.getDefault(), "Volná RAM: %d MB | Běh: %02d:%02d", freeMb, mins, secs));
-        updateDoorsDisplay();
+        if (!Float.isNaN(extTemp)) {
+            tvCanExtTemp.setText(String.format(Locale.getDefault(), "Venkovní: %.1f °C | RAM: %d MB", extTemp, freeMb));
+        } else if (!hasLiveExtTemp) {
+            tvCanExtTemp.setText(String.format(Locale.getDefault(), "RAM: %d MB | Běh: %02d:%02d", freeMb, mins, secs));
+        }
     }
 
     private void showThemePickerDialog() {
@@ -515,6 +602,13 @@ public class MainActivity extends Activity {
         setTextColorIfNotNull(tvCanTemp, theme.textPrimary);
         setTextColorIfNotNull(tvCanExtTemp, theme.textPrimary);
 
+        if (tvCanOil != null) {
+            tvCanOil.setTextColor(hasLiveOilTemp ? theme.textPrimary : theme.textSecondary);
+        }
+        if (tvCanBoost != null) {
+            tvCanBoost.setTextColor(hasLiveBoost ? theme.accentColor : theme.textSecondary);
+        }
+
         setIconTintIfNotNull(btnNav, theme.accentColor);
         setIconTintIfNotNull(btnMusic, theme.accentColor);
         setIconTintIfNotNull(btnCar, theme.accentColor);
@@ -536,7 +630,7 @@ public class MainActivity extends Activity {
             tvCanDoors.setText("Dveře: Otevřené");
             tvCanDoors.setTextColor(0xFFFF4444);
         } else {
-            tvCanDoors.setText("Dveře: Zavřené (LIVE)");
+            tvCanDoors.setText("Dveře: Zavřené");
             ThemePreset theme = themes[currentThemeIndex];
             tvCanDoors.setTextColor(theme.accentColor);
         }
@@ -583,6 +677,12 @@ public class MainActivity extends Activity {
     protected void onDestroy() {
         super.onDestroy();
         liveHandler.removeCallbacks(liveUpdater);
-        unregisterReceiver(carReceiver);
+        if (receiverRegistered) {
+            try {
+                unregisterReceiver(carReceiver);
+            } catch (Exception ignored) {
+            }
+            receiverRegistered = false;
+        }
     }
 }
