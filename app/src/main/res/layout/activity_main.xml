@@ -10,41 +10,41 @@
     <!-- LEVÁ LIŠTA -->
     <LinearLayout
         android:id="@+id/panel_left"
-        android:layout_width="60dp"
+        android:layout_width="56dp"
         android:layout_height="match_parent"
         android:orientation="vertical"
         android:background="#16191E"
         android:gravity="center_horizontal"
-        android:paddingTop="8dp"
-        android:paddingBottom="8dp"
+        android:paddingTop="6dp"
+        android:paddingBottom="6dp"
         android:layout_marginEnd="4dp">
 
         <ImageButton
             android:id="@+id/btn_nav"
-            android:layout_width="44dp"
-            android:layout_height="44dp"
+            android:layout_width="42dp"
+            android:layout_height="42dp"
             android:background="?android:attr/selectableItemBackground"
             android:src="@android:drawable/ic_dialog_map"
             android:contentDescription="Navigace"
-            android:layout_marginBottom="12dp" />
+            android:layout_marginBottom="10dp" />
 
         <ImageButton
             android:id="@+id/btn_music"
-            android:layout_width="44dp"
-            android:layout_height="44dp"
+            android:layout_width="42dp"
+            android:layout_height="42dp"
             android:background="?android:attr/selectableItemBackground"
             android:src="@android:drawable/ic_media_play"
             android:contentDescription="Hudba"
-            android:layout_marginBottom="12dp" />
+            android:layout_marginBottom="10dp" />
 
         <ImageButton
             android:id="@+id/btn_car"
-            android:layout_width="44dp"
-            android:layout_height="44dp"
+            android:layout_width="42dp"
+            android:layout_height="42dp"
             android:background="?android:attr/selectableItemBackground"
             android:src="@android:drawable/ic_menu_info_details"
             android:contentDescription="Nastavení a motivy"
-            android:layout_marginBottom="12dp" />
+            android:layout_marginBottom="10dp" />
 
         <View
             android:layout_width="match_parent"
@@ -53,8 +53,8 @@
 
         <ImageButton
             android:id="@+id/btn_apps"
-            android:layout_width="44dp"
-            android:layout_height="44dp"
+            android:layout_width="42dp"
+            android:layout_height="42dp"
             android:background="?android:attr/selectableItemBackground"
             android:src="@android:drawable/ic_menu_more"
             android:contentDescription="Aplikace" />
@@ -65,7 +65,7 @@
         android:id="@+id/panel_center"
         android:layout_width="0dp"
         android:layout_height="match_parent"
-        android:layout_weight="1.4"
+        android:layout_weight="1.35"
         android:orientation="vertical"
         android:background="#16191E"
         android:padding="12dp"
@@ -74,8 +74,8 @@
 
         <ImageView
             android:id="@+id/iv_map_banner"
-            android:layout_width="72dp"
-            android:layout_height="72dp"
+            android:layout_width="68dp"
+            android:layout_height="68dp"
             android:src="@android:drawable/ic_dialog_map"
             android:contentDescription="Mapa"
             android:layout_marginBottom="8dp" />
@@ -99,11 +99,11 @@
             android:layout_marginTop="6dp" />
     </LinearLayout>
 
-    <!-- PRAVÁ ČÁST: HODINY, HUDBA, CANBUS -->
+    <!-- PRAVÁ ČÁST: HODINY, HUDBA, TELEMETRIE -->
     <LinearLayout
         android:layout_width="0dp"
         android:layout_height="match_parent"
-        android:layout_weight="1.0"
+        android:layout_weight="1.05"
         android:orientation="vertical">
 
         <!-- HODINY -->
@@ -111,28 +111,28 @@
             android:id="@+id/panel_clock"
             android:layout_width="match_parent"
             android:layout_height="0dp"
-            android:layout_weight="1.0"
+            android:layout_weight="0.9"
             android:orientation="vertical"
             android:background="#16191E"
-            android:padding="10dp"
+            android:padding="8dp"
             android:layout_marginBottom="4dp">
 
             <TextView
                 android:id="@+id/tv_time"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:text="21:44"
+                android:text="21:44:00"
                 android:textColor="#FFFFFF"
-                android:textSize="28sp"
+                android:textSize="24sp"
                 android:textStyle="bold" />
 
             <TextView
                 android:id="@+id/tv_date"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:text="Neděle, 13. prosince"
+                android:text="Pondělí"
                 android:textColor="#8A929A"
-                android:textSize="12sp" />
+                android:textSize="11sp" />
 
             <TextView
                 android:id="@+id/tv_voltage"
@@ -140,7 +140,7 @@
                 android:layout_height="wrap_content"
                 android:text="14.1 V"
                 android:textColor="#4BA82E"
-                android:textSize="12sp"
+                android:textSize="11sp"
                 android:layout_marginTop="2dp" />
 
             <TextView
@@ -150,7 +150,7 @@
                 android:text="Bluetooth: Auto-Connect"
                 android:textColor="#4BA82E"
                 android:textSize="11sp"
-                android:layout_marginTop="2dp" />
+                android:layout_marginTop="1dp" />
         </LinearLayout>
 
         <!-- HUDBA -->
@@ -158,10 +158,10 @@
             android:id="@+id/panel_music"
             android:layout_width="match_parent"
             android:layout_height="0dp"
-            android:layout_weight="1.1"
+            android:layout_weight="1.0"
             android:orientation="vertical"
             android:background="#16191E"
-            android:padding="10dp"
+            android:padding="8dp"
             android:layout_marginBottom="4dp">
 
             <LinearLayout
@@ -172,8 +172,8 @@
 
                 <ImageView
                     android:id="@+id/iv_music_cover"
-                    android:layout_width="44dp"
-                    android:layout_height="44dp"
+                    android:layout_width="38dp"
+                    android:layout_height="38dp"
                     android:src="@android:drawable/ic_media_play"
                     android:contentDescription="Obal hudby"
                     android:layout_marginEnd="8dp" />
@@ -190,7 +190,7 @@
                         android:layout_height="wrap_content"
                         android:text="Hudba přes Bluetooth"
                         android:textColor="#FFFFFF"
-                        android:textSize="14sp"
+                        android:textSize="13sp"
                         android:textStyle="bold"
                         android:maxLines="1"
                         android:ellipsize="end" />
@@ -201,7 +201,7 @@
                         android:layout_height="wrap_content"
                         android:text="Čekám na přehrávání..."
                         android:textColor="#8A929A"
-                        android:textSize="12sp"
+                        android:textSize="11sp"
                         android:maxLines="1"
                         android:ellipsize="end" />
                 </LinearLayout>
@@ -211,45 +211,45 @@
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:orientation="horizontal"
-                android:layout_marginTop="6dp">
+                android:layout_marginTop="4dp">
 
                 <ImageButton
                     android:id="@+id/btn_prev"
-                    android:layout_width="36dp"
-                    android:layout_height="36dp"
+                    android:layout_width="34dp"
+                    android:layout_height="34dp"
                     android:background="?android:attr/selectableItemBackground"
                     android:src="@android:drawable/ic_media_previous"
                     android:contentDescription="Předchozí" />
 
                 <ImageButton
                     android:id="@+id/btn_play"
-                    android:layout_width="36dp"
-                    android:layout_height="36dp"
+                    android:layout_width="34dp"
+                    android:layout_height="34dp"
                     android:background="?android:attr/selectableItemBackground"
                     android:src="@android:drawable/ic_media_play"
                     android:contentDescription="Přehrát/Pozastavit"
-                    android:layout_marginStart="10dp"
-                    android:layout_marginEnd="10dp" />
+                    android:layout_marginStart="8dp"
+                    android:layout_marginEnd="8dp" />
 
                 <ImageButton
                     android:id="@+id/btn_next"
-                    android:layout_width="36dp"
-                    android:layout_height="36dp"
+                    android:layout_width="34dp"
+                    android:layout_height="34dp"
                     android:background="?android:attr/selectableItemBackground"
                     android:src="@android:drawable/ic_media_next"
                     android:contentDescription="Další" />
             </LinearLayout>
         </LinearLayout>
 
-        <!-- CANBUS -->
+        <!-- TELEMETRIE / CANBUS -->
         <LinearLayout
             android:id="@+id/panel_canbus"
             android:layout_width="match_parent"
             android:layout_height="0dp"
-            android:layout_weight="1.3"
+            android:layout_weight="1.55"
             android:orientation="vertical"
             android:background="#16191E"
-            android:padding="10dp">
+            android:padding="8dp">
 
             <LinearLayout
                 android:layout_width="match_parent"
@@ -259,8 +259,8 @@
 
                 <ImageView
                     android:id="@+id/iv_car_status"
-                    android:layout_width="20dp"
-                    android:layout_height="20dp"
+                    android:layout_width="18dp"
+                    android:layout_height="18dp"
                     android:src="@android:drawable/ic_menu_info_details"
                     android:contentDescription="Stav vozu"
                     android:layout_marginEnd="6dp" />
@@ -269,7 +269,7 @@
                     android:id="@+id/tv_canbus_header"
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
-                    android:text="OCTAVIA INFO (CANBUS)"
+                    android:text="OCTAVIA TELEMETRIE"
                     android:textColor="#4BA82E"
                     android:textSize="11sp"
                     android:textStyle="bold" />
@@ -277,36 +277,64 @@
 
             <TextView
                 android:id="@+id/tv_can_volt"
-                android:layout_width="wrap_content"
+                android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:text="Napětí: 14.1 V"
+                android:text="Napětí: -- V"
                 android:textColor="#FFFFFF"
-                android:textSize="12sp"
-                android:layout_marginTop="4dp" />
+                android:textSize="11sp"
+                android:maxLines="1"
+                android:ellipsize="end"
+                android:layout_marginTop="2dp" />
 
             <TextView
                 android:id="@+id/tv_can_temp"
-                android:layout_width="wrap_content"
+                android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:text="Chladicí kapalina: 88 °C"
+                android:text="Chladicí kapalina: -- °C"
                 android:textColor="#FFFFFF"
-                android:textSize="12sp" />
+                android:textSize="11sp"
+                android:maxLines="1"
+                android:ellipsize="end" />
+
+            <TextView
+                android:id="@+id/tv_can_oil"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:text="Teplota oleje: bez OBD (-- °C)"
+                android:textColor="#8A929A"
+                android:textSize="11sp"
+                android:maxLines="1"
+                android:ellipsize="end" />
+
+            <TextView
+                android:id="@+id/tv_can_boost"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:text="Tlak turba: bez OBD (-- bar)"
+                android:textColor="#8A929A"
+                android:textSize="11sp"
+                android:maxLines="1"
+                android:ellipsize="end" />
 
             <TextView
                 android:id="@+id/tv_can_doors"
-                android:layout_width="wrap_content"
+                android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:text="Dveře: Všechny zavřené"
+                android:text="Dveře: Zavřené"
                 android:textColor="#4BA82E"
-                android:textSize="12sp" />
+                android:textSize="11sp"
+                android:maxLines="1"
+                android:ellipsize="end" />
 
             <TextView
                 android:id="@+id/tv_can_ext_temp"
-                android:layout_width="wrap_content"
+                android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:text="Venkovní teplota: 3 °C"
+                android:text="Venkovní: -- °C | RAM: -- MB"
                 android:textColor="#FFFFFF"
-                android:textSize="12sp" />
+                android:textSize="11sp"
+                android:maxLines="1"
+                android:ellipsize="end" />
         </LinearLayout>
     </LinearLayout>
 </LinearLayout>
