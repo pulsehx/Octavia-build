@@ -24,9 +24,7 @@ public class MainActivity extends Activity {
     private static final String PREFS_NAME = "octavia_launcher_prefs";
     private static final String KEY_THEME_INDEX = "theme_index";
 
-    private View rootLayout;
-    private View panelLeft, panelCenter, panelClock, panelMusic, panelCanbus;
-    private TextView tvMapTitle, tvMapHint, tvCanbusHeader;
+    private View rootView;
     private TextView tvTime, tvDate, tvVoltage, tvBtStatus;
     private TextView tvMusicTitle, tvMusicArtist;
     private TextView tvCanVolt, tvCanTemp, tvCanDoors, tvCanExtTemp;
@@ -143,16 +141,7 @@ public class MainActivity extends Activity {
     }
 
     private void initViews() {
-        rootLayout = findViewById(R.id.root_layout);
-        panelLeft = findViewById(R.id.panel_left);
-        panelCenter = findViewById(R.id.panel_center);
-        panelClock = findViewById(R.id.panel_clock);
-        panelMusic = findViewById(R.id.panel_music);
-        panelCanbus = findViewById(R.id.panel_canbus);
-
-        tvMapTitle = findViewById(R.id.tv_map_status);
-        tvMapHint = findViewById(R.id.tv_map_hint);
-        tvCanbusHeader = findViewById(R.id.tv_canbus_header);
+        rootView = getWindow().getDecorView().getRootView();
 
         tvTime = findViewById(R.id.tv_time);
         tvDate = findViewById(R.id.tv_date);
@@ -178,7 +167,7 @@ public class MainActivity extends Activity {
         btnNav.setOnClickListener(v -> launchApp("com.google.android.apps.maps", "cz.seznam.mapy"));
         btnMusic.setOnClickListener(v -> launchApp("com.spotify.music", "com.android.music"));
 
-        // Tlačítko auta/nastavení otevře výběr z 12 témat vzhledu
+        // Tlačítko auta otevře výběr ze 12 témat vzhledu
         btnCar.setOnClickListener(v -> showThemePickerDialog());
 
         btnApps.setOnClickListener(v -> {
@@ -227,16 +216,7 @@ public class MainActivity extends Activity {
         }
         ThemePreset theme = themes[index];
 
-        setBackgroundIfNotNull(rootLayout, theme.bgColor);
-        setBackgroundIfNotNull(panelLeft, theme.cardColor);
-        setBackgroundIfNotNull(panelCenter, theme.cardColor);
-        setBackgroundIfNotNull(panelClock, theme.cardColor);
-        setBackgroundIfNotNull(panelMusic, theme.cardColor);
-        setBackgroundIfNotNull(panelCanbus, theme.cardColor);
-
-        setTextColorIfNotNull(tvMapTitle, theme.accentColor);
-        setTextColorIfNotNull(tvMapHint, theme.textSecondary);
-        setTextColorIfNotNull(tvCanbusHeader, theme.accentColor);
+        setBackgroundIfNotNull(rootView, theme.bgColor);
 
         setTextColorIfNotNull(tvTime, theme.textPrimary);
         setTextColorIfNotNull(tvDate, theme.textSecondary);
