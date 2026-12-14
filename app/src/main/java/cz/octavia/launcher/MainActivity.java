@@ -251,42 +251,48 @@ public class MainActivity extends Activity {
         }
     }
 
+    private <T extends View> T findViewByName(String idName) {
+        int resId = getResources().getIdentifier(idName, "id", getPackageName());
+        if (resId == 0) return null;
+        return findViewById(resId);
+    }
+
     private void initViews() {
-        rootLayout = findViewById(R.id.root_layout);
-        panelLeft = findViewById(R.id.panel_left);
-        panelCenter = findViewById(R.id.panel_center);
-        panelClock = findViewById(R.id.panel_clock);
-        panelMusic = findViewById(R.id.panel_music);
-        panelCanbus = findViewById(R.id.panel_canbus);
+        rootLayout = findViewByName("root_layout");
+        panelLeft = findViewByName("panel_left");
+        panelCenter = findViewByName("panel_center");
+        panelClock = findViewByName("panel_clock");
+        panelMusic = findViewByName("panel_music");
+        panelCanbus = findViewByName("panel_canbus");
 
-        ivMapBanner = findViewById(R.id.iv_map_banner);
-        ivMusicCover = findViewById(R.id.iv_music_cover);
-        ivCarStatus = findViewById(R.id.iv_car_status);
+        ivMapBanner = findViewByName("iv_map_banner");
+        ivMusicCover = findViewByName("iv_music_cover");
+        ivCarStatus = findViewByName("iv_car_status");
 
-        tvMapTitle = findViewById(R.id.tv_map_status);
-        tvMapHint = findViewById(R.id.tv_map_hint);
-        tvCanbusHeader = findViewById(R.id.tv_canbus_header);
+        tvMapTitle = findViewByName("tv_map_status");
+        tvMapHint = findViewByName("tv_map_hint");
+        tvCanbusHeader = findViewByName("tv_canbus_header");
 
-        tvTime = findViewById(R.id.tv_time);
-        tvDate = findViewById(R.id.tv_date);
-        tvVoltage = findViewById(R.id.tv_voltage);
-        tvBtStatus = findViewById(R.id.tv_bt_status);
-        tvMusicTitle = findViewById(R.id.tv_music_title);
-        tvMusicArtist = findViewById(R.id.tv_music_artist);
-        tvCanVolt = findViewById(R.id.tv_can_volt);
-        tvCanTemp = findViewById(R.id.tv_can_temp);
-        tvCanOil = findViewById(R.id.tv_can_oil);
-        tvCanBoost = findViewById(R.id.tv_can_boost);
-        tvCanDoors = findViewById(R.id.tv_can_doors);
-        tvCanExtTemp = findViewById(R.id.tv_can_ext_temp);
+        tvTime = findViewByName("tv_time");
+        tvDate = findViewByName("tv_date");
+        tvVoltage = findViewByName("tv_voltage");
+        tvBtStatus = findViewByName("tv_bt_status");
+        tvMusicTitle = findViewByName("tv_music_title");
+        tvMusicArtist = findViewByName("tv_music_artist");
+        tvCanVolt = findViewByName("tv_can_volt");
+        tvCanTemp = findViewByName("tv_can_temp");
+        tvCanOil = findViewByName("tv_can_oil");
+        tvCanBoost = findViewByName("tv_can_boost");
+        tvCanDoors = findViewByName("tv_can_doors");
+        tvCanExtTemp = findViewByName("tv_can_ext_temp");
 
-        btnNav = findViewById(R.id.btn_nav);
-        btnMusic = findViewById(R.id.btn_music);
-        btnCar = findViewById(R.id.btn_car);
-        btnApps = findViewById(R.id.btn_apps);
-        btnPrev = findViewById(R.id.btn_prev);
-        btnPlay = findViewById(R.id.btn_play);
-        btnNext = findViewById(R.id.btn_next);
+        btnNav = findViewByName("btn_nav");
+        btnMusic = findViewByName("btn_music");
+        btnCar = findViewByName("btn_car");
+        btnApps = findViewByName("btn_apps");
+        btnPrev = findViewByName("btn_prev");
+        btnPlay = findViewByName("btn_play");
+        btnNext = findViewByName("btn_next");
     }
 
     private void setupListeners() {
