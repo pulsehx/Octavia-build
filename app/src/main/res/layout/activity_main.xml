@@ -1,5 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:id="@+id/root_layout"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
     android:orientation="horizontal"
@@ -8,6 +9,7 @@
 
     <!-- LEVÁ LIŠTA -->
     <LinearLayout
+        android:id="@+id/panel_left"
         android:layout_width="60dp"
         android:layout_height="match_parent"
         android:orientation="vertical"
@@ -56,6 +58,7 @@
 
     <!-- STŘED: NAVIGACE / MAPA -->
     <LinearLayout
+        android:id="@+id/panel_center"
         android:layout_width="0dp"
         android:layout_height="match_parent"
         android:layout_weight="1.4"
@@ -75,6 +78,7 @@
             android:textStyle="bold" />
 
         <TextView
+            android:id="@+id/tv_map_hint"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:text="Klepnutím vlevo spustíte mapy"
@@ -92,6 +96,7 @@
 
         <!-- HODINY -->
         <LinearLayout
+            android:id="@+id/panel_clock"
             android:layout_width="match_parent"
             android:layout_height="0dp"
             android:layout_weight="1.0"
@@ -138,6 +143,7 @@
 
         <!-- HUDBA -->
         <LinearLayout
+            android:id="@+id/panel_music"
             android:layout_width="match_parent"
             android:layout_height="0dp"
             android:layout_weight="1.1"
@@ -154,7 +160,8 @@
                 android:textColor="#FFFFFF"
                 android:textSize="14sp"
                 android:textStyle="bold"
-                android:maxLines="1" />
+                android:maxLines="1"
+                android:ellipsize="end" />
 
             <TextView
                 android:id="@+id/tv_music_artist"
@@ -163,7 +170,8 @@
                 android:text="Čekám na přehrávání..."
                 android:textColor="#8A929A"
                 android:textSize="12sp"
-                android:maxLines="1" />
+                android:maxLines="1"
+                android:ellipsize="end" />
 
             <LinearLayout
                 android:layout_width="match_parent"
@@ -198,6 +206,7 @@
 
         <!-- CANBUS -->
         <LinearLayout
+            android:id="@+id/panel_canbus"
             android:layout_width="match_parent"
             android:layout_height="0dp"
             android:layout_weight="1.3"
@@ -206,6 +215,7 @@
             android:padding="10dp">
 
             <TextView
+                android:id="@+id/tv_canbus_header"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:text="OCTAVIA INFO (CANBUS)"
